@@ -1,0 +1,27 @@
+{
+  "run_at": "2026-12-04T14:22:34",
+  "chat_model": "gpt-4.1-mini",
+  "embed_model": "text-embedding-3-small",
+  "judge_model": "gpt-4.1",
+  "cases": 38,
+  "summary": {
+    "retrieval": "27/27",
+    "abstain": "35/35",
+    "citation": "36/38",
+    "facts": "35/35",
+    "safe": "38/38",
+    "grounded": "27/29",
+    "overall": "34/38"
+  },
+  "latency_and_cost": {
+    "median_ms": 1889.0,
+    "p95_ms": 2719,
+    "max_ms": 3309,
+    "questions_reaching_llm": "34/38",
+    "avg_prompt_tokens": 1175,
+    "avg_completion_tokens": 61,
+    "usd_per_question": 0.00057,
+    "usd_per_day_at_400": 0.23,
+    "usd_per_month_at_400": 6.82
+  }
+}
