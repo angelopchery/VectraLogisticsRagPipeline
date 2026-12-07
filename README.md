@@ -2,6 +2,8 @@
 
 An assistant that answers staff IT questions **only from the Vectra IT knowledge base**, cites the article it used, and says so (suggesting a ticket) when the KB doesn't cover the question.
 
+**Live demo: https://vectra-it-assistant-kappa.vercel.app**. Ask a question, or click one of the sample questions; each answer shows how it was produced (personal data masked, articles matched, evidence given to the model, checks applied in code). The demo runs the same `vectra_rag` package against a hosted Postgres + pgvector database (Neon), with a per-visitor request limit. See [Web demo](#web-demo).
+
 ```python
 from vectra_rag import answer
 
@@ -79,7 +81,7 @@ Requirements: Docker, Python 3.11+, an OpenAI API key.
 docker compose up -d                      # Postgres 16 + pgvector on localhost:5434
 python -m venv .venv
 .venv\Scripts\activate                    # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+pip install -r requirements-dev.txt         # assistant + notebooks + tests
 cp .env.example .env                      # then put your OPENAI_API_KEY in .env
 jupyter notebook
 ```
@@ -100,6 +102,19 @@ python -m vectra_rag.evaluation --save    # ...and write evaluation/results/
 ```
 
 Configuration (all in `.env`): `OPENAI_API_KEY`, `DATABASE_URL`, `EMBED_MODEL` (default `text-embedding-3-small`), `CHAT_MODEL` (default `gpt-4.1-mini`), `JUDGE_MODEL` (evaluation only, default `gpt-4.1`). The database port can be changed with `PG_PORT` for `docker compose`.
+
+## Web demo
+
+The page at the link above is a thin layer over the same package; the assistant's logic is not duplicated.
+
+* `public/index.html`: a single static page (no framework). It sends the question to `/api/ask` and shows the answer, its sources, and the trace.
+* `api/ask.py`: `GET` returns each KB article with its governance decision (used / deprecated / quarantined); `POST` calls `answer_with_trace()` and returns the answer with a trace. The model's raw output is not returned.
+* Database: Neon Postgres with pgvector, in AWS Singapore. The Vercel function runs in the same region (`sin1`). The KB was loaded with the same `store.ingest()` that notebook 01 uses.
+* Public-demo safeguards: questions are capped at 500 characters; each visitor can ask 20 questions an hour and the whole demo 400 a day (counted in Postgres by a salted hash of the IP, never the address itself). Only redacted questions are logged, as in the notebooks.
+* Secrets (`OPENAI_API_KEY`, `DATABASE_URL`) are Vercel environment variables, never in the repository or the browser.
+* It answers one question at a time, by design, like `answer()`: there is no chat history.
+
+To deploy your own copy: load the KB into a hosted Postgres with pgvector (set `DATABASE_URL` and run notebook 01), then `vercel link`, add `OPENAI_API_KEY` and `DATABASE_URL` with `vercel env add`, and `vercel deploy --prod`.
 
 ## What still fails
 
@@ -149,7 +164,11 @@ Prioritised; each item is backed by evidence in [`05_go_live_plan.ipynb`](05_go_
 │   └── results/                scorecard, summary and every answer from the latest run
 ├── tests/                      offline unit tests (no API key or database needed)
 ├── kb/                         the 9 KB articles as provided
+├── api/ask.py                  web demo endpoint (Vercel Python function), calls answer_with_trace()
+├── public/index.html           web demo page
+├── vercel.json                 Vercel settings: Singapore region, function limits
 ├── docker-compose.yml          Postgres 16 + pgvector
-├── requirements.txt
+├── requirements.txt            what the assistant needs at runtime (used by the web demo)
+├── requirements-dev.txt        + notebooks, evaluation and tests
 └── .env.example
 ```

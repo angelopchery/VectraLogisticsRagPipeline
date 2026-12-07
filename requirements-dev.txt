@@ -1,0 +1,5 @@
+# Notebooks, evaluation and tests
+-r requirements.txt
+pandas>=2.2
+jupyter>=1.1
+pytest>=8.0

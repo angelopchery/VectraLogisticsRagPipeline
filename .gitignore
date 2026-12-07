@@ -13,3 +13,9 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+.neon
+
+# vercel
+.vercel
+.env*
+!.env.example

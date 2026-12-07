@@ -1,0 +1,8 @@
+.env
+.env.*
+.neon
+.venv
+*.ipynb
+evaluation
+tests
+docker-compose.yml

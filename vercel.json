@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "regions": ["sin1"],
+  "functions": {
+    "api/ask.py": {
+      "maxDuration": 30,
+      "includeFiles": "{vectra_rag,kb}/**"
+    }
+  }
+}
